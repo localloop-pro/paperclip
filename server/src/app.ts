@@ -127,6 +127,15 @@ export async function createApp(
 ) {
   const app = express();
 
+  // Trust proxy (Cloudflare/Nginx/Caddy in front). Without this,
+  // Express ignores X-Forwarded-* headers → Better Auth can't
+  // validate sessions behind a reverse proxy (401/403 loops).
+  const trustProxyRaw = process.env.TRUST_PROXY;
+  if (trustProxyRaw !== undefined && trustProxyRaw !== '' && trustProxyRaw !== 'false') {
+    const trustNum = Number(trustProxyRaw);
+    app.set('trust proxy', isNaN(trustNum) ? true : trustNum);
+  }
+
   app.use(express.json({
     // Company import/export payloads can inline full portable packages.
     limit: "10mb",

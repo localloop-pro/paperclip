@@ -98,6 +98,7 @@ export function createBetterAuthInstance(db: Db, config: Config, trustedOrigins?
       disableSignUp: config.authDisableSignUp,
     },
     ...(isHttpOnly ? { advanced: { useSecureCookies: false } } : {}),
+    ...(process.env.BETTER_AUTH_TRUST_HOST === 'true' ? { advanced: { ...(isHttpOnly ? { useSecureCookies: false } : {}), trustHost: true } } : {}),
   };
 
   if (!baseUrl) {
